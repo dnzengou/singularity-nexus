@@ -111,6 +111,25 @@
             backdrop-filter: blur(8px); z-index: 50;
             display: flex; align-items: center; justify-content: center; padding: 16px;
         }
+        /* v1.6.1 — Multi-Engine <details> summary chevron, styled to match app aesthetic.
+           Native disclosure triangle hidden across browsers; +/− swap via ::after. */
+        details.me-details > summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        details.me-details > summary::-webkit-details-marker { display: none; }
+        details.me-details > summary::after {
+            content: '+';
+            color: var(--nx-cyan);
+            font-size: 14px;
+            font-weight: 300;
+            margin-left: 8px;
+            transition: transform 200ms ease;
+        }
+        details.me-details[open] > summary::after { content: '−'; }
         /* Native kbd styling for shortcut hints — matches Linear/Cursor/GitHub conventions. */
         kbd {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -305,34 +324,41 @@
                 </div>
 
                 <!-- v1.6 Multi-Engine Diagnostic — BIOMIMIC + QUORUM sibling engines to CAS.
-                     2 of 53 evolutionary models catalogued; deeper engines are Pro roadmap. -->
-                <div class="border-t border-slate-700/40 pt-3 space-y-2.5" aria-labelledby="multi-engine-heading">
-                    <div class="flex justify-between items-baseline">
-                        <div id="multi-engine-heading" class="text-[10px] uppercase tracking-wider text-slate-400 font-mono">Multi-Engine Diagnostic</div>
-                        <div class="text-[9px] text-slate-500 italic">BIOMIMIC · QUORUM · 2 of 53</div>
-                    </div>
-                    <!-- BIOMIMIC resilience composite row -->
-                    <div class="flex items-center justify-between bg-slate-800/40 rounded-lg px-3 py-2">
+                     2 of 53 evolutionary models catalogued; deeper engines are Pro roadmap.
+                     v1.6.1: wrapped in <details> so mobile users can collapse this section and
+                     reach commerce/concierge without scrolling past ~200px of diagnostic. JS at
+                     boot closes it on mobile viewports; keeps it open on desktop. -->
+                <details id="multi-engine-details" class="me-details border-t border-slate-700/40 pt-3" open>
+                    <summary aria-labelledby="multi-engine-heading">
                         <div class="flex flex-col">
-                            <span class="text-[9px] uppercase tracking-wider text-slate-400 font-mono">Resilience</span>
-                            <span id="me-resilience-composite" class="text-lg font-mono font-bold text-cyan-300">—</span>
+                            <span id="multi-engine-heading" class="text-[10px] uppercase tracking-wider text-slate-400 font-mono">Multi-Engine Diagnostic</span>
+                            <span class="text-[9px] text-slate-500 italic">BIOMIMIC · QUORUM · 2 of 53</span>
                         </div>
-                        <span id="me-resilience-grade" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-slate-700/50 text-slate-300 border border-slate-600/50">
-                            —
-                        </span>
+                    </summary>
+                    <div class="space-y-2.5 mt-3">
+                        <!-- BIOMIMIC resilience composite row -->
+                        <div class="flex items-center justify-between bg-slate-800/40 rounded-lg px-3 py-2">
+                            <div class="flex flex-col">
+                                <span class="text-[9px] uppercase tracking-wider text-slate-400 font-mono">Resilience</span>
+                                <span id="me-resilience-composite" class="text-lg font-mono font-bold text-cyan-300">—</span>
+                            </div>
+                            <span id="me-resilience-grade" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-slate-700/50 text-slate-300 border border-slate-600/50">
+                                —
+                            </span>
+                        </div>
+                        <!-- QUORUM tipping-pressure bar -->
+                        <div class="bg-slate-800/40 rounded-lg px-3 py-2">
+                            <div class="flex justify-between items-baseline mb-1">
+                                <span class="text-[9px] uppercase tracking-wider text-slate-400 font-mono">Tipping Pressure (TPI)</span>
+                                <span id="me-tipping-value" class="text-[11px] font-mono text-cyan-300">0.00</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-slate-700/60 overflow-hidden" role="progressbar" aria-labelledby="multi-engine-heading">
+                                <div id="me-tipping-bar" class="h-full transition-all duration-300 bg-cyan-400" style="width: 0%"></div>
+                            </div>
+                            <div id="me-tipping-alert" class="text-[9px] font-mono uppercase tracking-wider mt-1 text-slate-500">safety valves holding</div>
+                        </div>
                     </div>
-                    <!-- QUORUM tipping-pressure bar -->
-                    <div class="bg-slate-800/40 rounded-lg px-3 py-2">
-                        <div class="flex justify-between items-baseline mb-1">
-                            <span class="text-[9px] uppercase tracking-wider text-slate-400 font-mono">Tipping Pressure (TPI)</span>
-                            <span id="me-tipping-value" class="text-[11px] font-mono text-cyan-300">0.00</span>
-                        </div>
-                        <div class="h-1.5 rounded-full bg-slate-700/60 overflow-hidden" role="progressbar" aria-labelledby="multi-engine-heading">
-                            <div id="me-tipping-bar" class="h-full transition-all duration-300 bg-cyan-400" style="width: 0%"></div>
-                        </div>
-                        <div id="me-tipping-alert" class="text-[9px] font-mono uppercase tracking-wider mt-1 text-slate-500">safety valves holding</div>
-                    </div>
-                </div>
+                </details>
 
                 <button id="audit-btn" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-lg shadow-cyan-500/25">
                     Generate Executive Audit
@@ -1355,47 +1381,71 @@
             feed.scrollTop = feed.scrollHeight;
         }
 
-        function concierge(query) {
-            const ii = state.derived.insurabilityIndex;
-            const win = KafCade.snapshot();
-            const trend = win.length > 4 ? (win[win.length - 1] - win[0]).toFixed(2) : '0.00';
-            const proj = projectCAS(state.inputs, 5);
-            const projEnd = proj[proj.length - 1].ii;
-            const crossYear = proj.findIndex(p => p.ii < CAS.CRITICAL_II);
-            const q = query.toLowerCase();
-            if (q.includes('bond')) {
-                return 'Given current II=' + ii.toFixed(2) + ', projected II→' + projEnd.toFixed(2) + ' at t+5yr under BAU drift. I recommend a 5yr parametric bond with trigger at II<0.55, notional scaled to portfolio exposure. Click "Resilience Bond Specification" for a draft.';
-            }
-            if (q.includes('mortgage') || q.includes('default')) {
-                return 'Insurance capacity below 0.60 correlates with ~14% incremental default probability on 30yr mortgages. Current II=' + ii.toFixed(2) + '. Portfolio-level detail: request an Asset Vulnerability Assessment.';
-            }
-            if (q.includes('exit') || q.includes('flight') || q.includes('when')) {
-                if (crossYear > 0) {
-                    return 'Under BAU drift, this trajectory crosses the critical II=0.4 threshold at year ' + crossYear + '. Primary carriers typically exit ~3.5yr ahead of the crossing. Consider immediate parametric coverage.';
+        // v1.6.1 concierge — explicit route table (keys, handler).
+        // Routes match first-hit, TOP-DOWN. Overlaps are now visible in one place instead of
+        // buried across 8 sequential if/return blocks (v1.6 P0 was exactly this class of bug:
+        // `bond || resilience` intercepted `resilience` before its own branch could see it).
+        // Adding a 9th route: append to CONCIERGE_ROUTES; check its `keys` don't shadow earlier.
+        const CONCIERGE_ROUTES = [
+            {
+                keys: ['bond'],
+                handler: (ctx) => 'Given current II=' + ctx.ii.toFixed(2) + ', projected II→' + ctx.projEnd.toFixed(2) + ' at t+5yr under BAU drift. I recommend a 5yr parametric bond with trigger at II<0.55, notional scaled to portfolio exposure. Click "Resilience Bond Specification" for a draft.'
+            },
+            {
+                keys: ['mortgage', 'default'],
+                handler: (ctx) => 'Insurance capacity below 0.60 correlates with ~14% incremental default probability on 30yr mortgages. Current II=' + ctx.ii.toFixed(2) + '. Portfolio-level detail: request an Asset Vulnerability Assessment.'
+            },
+            {
+                keys: ['exit', 'flight', 'when'],
+                handler: (ctx) => ctx.crossYear > 0
+                    ? 'Under BAU drift, this trajectory crosses the critical II=0.4 threshold at year ' + ctx.crossYear + '. Primary carriers typically exit ~3.5yr ahead of the crossing. Consider immediate parametric coverage.'
+                    : 'Trajectory holds above the critical threshold across the 5yr horizon (endpoint II=' + ctx.projEnd.toFixed(2) + '). No imminent carrier exit signal in the projection.'
+            },
+            {
+                keys: ['projection', '5 year', 'forecast'],
+                handler: (ctx) => 'Projection endpoint (t+5yr, BAU drift): II→' + ctx.projEnd.toFixed(2) + '. ' + (ctx.crossYear > 0 ? 'Crosses critical threshold at y' + ctx.crossYear + '.' : 'Holds above critical.') + ' Deeper 10yr projection with cross-variable feedback is available under Pro.'
+            },
+            {
+                keys: ['preset', 'scenario'],
+                handler: () => 'Six illustrative presets are available above the sliders — coastal FL, Gulf LA, SF Bay, Bangladesh Delta, plus IPCC SSP2-4.5 and SSP5-8.5. Click a chip to load, tweak sliders to depart from it.'
+            },
+            {
+                keys: ['resilience', 'grade', 'antifragile'],
+                handler: (ctx) => {
+                    const r = ctx.state.resilience;
+                    return 'BIOMIMIC composite: ' + r.composite + '/100 · ' + r.grade + '. Weighted 6-factor read: diversity ' + r.diversity.toFixed(2) + ', memory ' + r.memory.toFixed(2) + ', adaptation ' + r.adaptation.toFixed(2) + ', dormancy ' + r.dormancy.toFixed(2) + ', reserves ' + r.reserves.toFixed(2) + ', active ' + r.active.toFixed(2) + '. DARE principle: dormancy is not failure — it is survival capacity waiting to deploy.';
                 }
-                return 'Trajectory holds above the critical threshold across the 5yr horizon (endpoint II=' + projEnd.toFixed(2) + '). No imminent carrier exit signal in the projection.';
+            },
+            {
+                keys: ['tipping', 'quorum', 'bifurcation', 'collapse'],
+                handler: (ctx) => {
+                    const t = ctx.state.tipping;
+                    return 'QUORUM early-warning: TPI=' + t.tpi.toFixed(2) + (t.alert ? ' — ALERT, quorum reached, imminent bifurcation.' : ' · ' + (t.tpi >= 0.4 ? 'pressure elevated, monitor institutions.' : 'safety valves holding.')) + ' Punctuated equilibrium says systems tip suddenly at density threshold — TPI tracks pressure accumulation before the jump.';
+                }
+            },
+            {
+                keys: ['multi-engine', 'framework', '53'],
+                handler: () => 'v1.6 ships 2 of 53 evolutionary models from the BioMimic framework: BIOMIMIC (resilience composite) + QUORUM (tipping-pressure early warning). Both are pure functions over the same CAS state — different diagnostic lenses. Full 53-model library (Lotka-Volterra predator-prey, Red Queen arms race, Metapopulation, Trophic Cascades, etc.) is a Pro roadmap item.'
             }
-            if (q.includes('projection') || q.includes('5 year') || q.includes('forecast')) {
-                return 'Projection endpoint (t+5yr, BAU drift): II→' + projEnd.toFixed(2) + '. ' + (crossYear > 0 ? 'Crosses critical threshold at y' + crossYear + '.' : 'Holds above critical.') + ' Deeper 10yr projection with cross-variable feedback is available under Pro.';
+        ];
+
+        function concierge(query) {
+            const proj = projectCAS(state.inputs, 5);
+            const ctx = {
+                state,
+                ii: state.derived.insurabilityIndex,
+                projEnd: proj[proj.length - 1].ii,
+                crossYear: proj.findIndex(p => p.ii < CAS.CRITICAL_II)
+            };
+            const q = query.toLowerCase();
+            for (const route of CONCIERGE_ROUTES) {
+                if (route.keys.some(k => q.includes(k))) return route.handler(ctx);
             }
-            if (q.includes('preset') || q.includes('scenario')) {
-                return 'Six illustrative presets are available above the sliders — coastal FL, Gulf LA, SF Bay, Bangladesh Delta, plus IPCC SSP2-4.5 and SSP5-8.5. Click a chip to load, tweak sliders to depart from it.';
+            // Fallback branches — no route matched.
+            if (ctx.ii < CAS.CRITICAL_II) {
+                return 'Diagnostic alert: at II=' + ctx.ii.toFixed(2) + ', primary carriers exit. Recommend federal resilience reinsurance backstop or mandatory municipal hardening.';
             }
-            if (q.includes('resilience') || q.includes('grade') || q.includes('antifragile')) {
-                const r = state.resilience;
-                return 'BIOMIMIC composite: ' + r.composite + '/100 · ' + r.grade + '. Weighted 6-factor read: diversity ' + r.diversity.toFixed(2) + ', memory ' + r.memory.toFixed(2) + ', adaptation ' + r.adaptation.toFixed(2) + ', dormancy ' + r.dormancy.toFixed(2) + ', reserves ' + r.reserves.toFixed(2) + ', active ' + r.active.toFixed(2) + '. DARE principle: dormancy is not failure — it is survival capacity waiting to deploy.';
-            }
-            if (q.includes('tipping') || q.includes('quorum') || q.includes('bifurcation') || q.includes('collapse')) {
-                const t = state.tipping;
-                return 'QUORUM early-warning: TPI=' + t.tpi.toFixed(2) + (t.alert ? ' — ALERT, quorum reached, imminent bifurcation.' : ' · ' + (t.tpi >= 0.4 ? 'pressure elevated, monitor institutions.' : 'safety valves holding.')) + ' Punctuated equilibrium says systems tip suddenly at density threshold — TPI tracks pressure accumulation before the jump.';
-            }
-            if (q.includes('multi-engine') || q.includes('framework') || q.includes('53')) {
-                return 'v1.6 ships 2 of 53 evolutionary models from the BioMimic framework: BIOMIMIC (resilience composite) + QUORUM (tipping-pressure early warning). Both are pure functions over the same CAS state — different diagnostic lenses. Full 53-model library (Lotka-Volterra predator-prey, Red Queen arms race, Metapopulation, Trophic Cascades, etc.) is a Pro roadmap item.';
-            }
-            if (ii < CAS.CRITICAL_II) {
-                return 'Diagnostic alert: at II=' + ii.toFixed(2) + ', primary carriers exit. Recommend federal resilience reinsurance backstop or mandatory municipal hardening.';
-            }
-            return 'System response: query evaluated against current state (climate forcing ' + state.inputs.frequency.toFixed(1) + 'x, adaptation ' + state.inputs.adaptation.toFixed(2) + '). Insurability holding at ' + ii.toFixed(2) + ', projected ' + projEnd.toFixed(2) + ' at t+5yr.';
+            return 'System response: query evaluated against current state (climate forcing ' + state.inputs.frequency.toFixed(1) + 'x, adaptation ' + state.inputs.adaptation.toFixed(2) + '). Insurability holding at ' + ctx.ii.toFixed(2) + ', projected ' + ctx.projEnd.toFixed(2) + ' at t+5yr.';
         }
 
         // ---------- Modal system (accessible; focus trapped; Escape closes) ---------- //
@@ -1759,6 +1809,12 @@ Singularity Nexus · © 2026</div>
 
             applyActivationState();
             recomputeNow();
+            // v1.6.1: collapse Multi-Engine on mobile so commerce + concierge are reachable
+            // without scrolling past ~200px of diagnostic. Desktop keeps it open.
+            const meDetails = document.getElementById('multi-engine-details');
+            if (meDetails && window.matchMedia('(max-width: 767px)').matches) {
+                meDetails.open = false;
+            }
             // Show onboarding after first render so the preset-chips element has a stable bounding box.
             // setTimeout (not rAF) so it fires even when the tab is hidden — users who open the app
             // via a shared link in a background tab still see the tooltip on first foreground view.

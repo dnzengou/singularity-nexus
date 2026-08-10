@@ -1,6 +1,6 @@
 # Singularity Nexus — Blueprint
 
-**Version:** 1.6.0
+**Version:** 1.6.1
 **Date:** 2026-07-31
 **Status:** Production-ready pilot · marketing landing + interactive dashboard + executive-report export
 **Live URLs:**
@@ -212,6 +212,12 @@ Payment links are user-configurable via the ⚙ gear icon — swap for real Stri
 ---
 
 ## Changelog
+
+### v1.6.1 — 2026-07-31
+**Patch — closes both v1.6 deferred debts (P2 mobile stack + P3 concierge precedence).** Zero new features; ~70 LOC net.
+
+- **Multi-Engine `<details>` wrap with mobile-collapse.** The panel is now a native `<details>` with custom-styled `<summary>` (chevron `+`/`−` swap, no default browser triangle). Boot-time `matchMedia('(max-width: 767px)')` closes it on mobile so commerce + concierge sections come into view without scrolling past ~200px of diagnostic. Desktop keeps it open. Zero-JS accordion state (native `<details>` handles toggling); ~30 LOC total (HTML restructure + CSS chevron + one-line JS gate).
+- **Concierge route table** — 8 sequential `if (q.includes(...))` branches replaced with `CONCIERGE_ROUTES = [{keys, handler}, ...]` and a single loop. Same first-match precedence, but now overlaps are visible in one place. Adding a 9th route: append and verify `keys` don't shadow earlier entries. Prevents the class of bug that produced v1.6 P0 (where `bond || resilience` intercepted `resilience` queries before their handler). Shared context computed once, passed to handlers as `ctx`. ~40 LOC (net slightly more than before because handlers arrow over `ctx`, but the structure is now honest — future 9th branch takes 4 lines instead of 6).
 
 ### v1.6.0 — 2026-07-31
 **Multi-Engine CAS Model — first 2 of 53 evolutionary models shipped.** Two pure sibling engines compute alongside `computeCAS`, each surfacing a different diagnostic lens on the same scenario state. Zero new deps, ~150 LOC, no bundle bloat beyond the panel HTML + CSS.
