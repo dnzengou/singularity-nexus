@@ -1,8 +1,8 @@
 # Singularity Nexus — Blueprint
 
-**Version:** 1.6.1
-**Date:** 2026-07-31
-**Status:** Production-ready pilot · marketing landing + interactive dashboard + executive-report export
+**Version:** 1.7.0
+**Date:** 2026-11-30
+**Status:** Production-ready pilot · marketing landing + interactive dashboard + agent-discoverable (llms.txt + JSON-LD) + executive-report export
 **Live URLs:**
 - Landing: `https://dnzengou.github.io/singularity-nexus/`
 - Dashboard: `https://dnzengou.github.io/singularity-nexus/app.html`
@@ -212,6 +212,32 @@ Payment links are user-configurable via the ⚙ gear icon — swap for real Stri
 ---
 
 ## Changelog
+
+### v1.7.0 — 2026-11-30
+**Production-readiness + agent-discoverability.** Ships the app as a first-class citizen of the agentic web and search ecosystems. Zero runtime bloat — all additions are static files or `<head>` metadata.
+
+- **`llms.txt` manifest** at the project root (per the `llmstxt.org` convention): canonical description, primary surfaces, methodology links, and explicit use-case / non-use-case lists. Lets ChatGPT, Claude, Perplexity, Gemini, and any crawler-equipped agent cite the project accurately without having to parse the full HTML.
+- **JSON-LD `SoftwareApplication` schema** on both `index.html` and `app.html` — featureList, author, license, offers, canonical URL. Feeds Google's rich-results card and search-adjacent generative answer engines (SGE, AI Overviews, Perplexity) a structured source of truth.
+- **Open Graph + Twitter cards + canonical URL on `app.html`** — the dashboard is now shareable with proper previews, not a bare URL. `rel="alternate"` linking to `llms.txt` is set on both pages.
+- **`robots.txt` + `sitemap.xml`** at root — GitHub Pages serves them, search engines discover the full surface, and the sitemap indexes `BLUEPRINT.md` on GitHub so methodology is crawlable.
+- **`.well-known/security.txt`** per RFC 9116 — vulnerability disclosure contact discoverable by automated scanners and responsible disclosure norms.
+- **Concierge onboarding upgrade.** The greeting message now hints `help`, `tipping points`, and `resilience` as discoverable keywords. A new `help` route in `CONCIERGE_ROUTES` (top of table) lists the full set of example queries: `"how does TPI work?" · "show 2030 runaway" · "what is BIOMIMIC resilience?" · "when do carriers exit?" · "5-year projection" · "which presets exist?" · "explain multi-engine"`. Zero new JS surface — added as a seventh route entry and one <span class> tweak in the greeting.
+- **Trust/credibility footer links.** The app footer now links directly to Methodology (BLUEPRINT.md), Security (SECURITY.md), and Source (GitHub repo). Replaced the vanity lat/lon chips with real provenance signals — same visual weight, higher trust.
+- **Version bump v1.6.1 → v1.7.0** in both HTML headers (page titles, descriptions) and JSON-LD `softwareVersion`.
+
+Net result: the app is now citeable, shareable, verifiable, and discoverable by both agent and human search surfaces — without a build step, new dependency, or runtime cost.
+
+**Trim + correctness (Explore audit folded):**
+- Modal keydown listener leak closed — one handler was leaking per non-Escape modal close (close-X, backdrop-click), accumulating across Shortcuts/Config/Assessment/Bond cycles. `closeModal()` now owns both backdrop removal and listener detach via a single `modalKeyHandler` module ref.
+- Orphan KafCa publisher `metaclaw.recorded` removed — fired every ledger record with zero subscribers; ~700 wasted publishes per typical session.
+- Dead `.nx-fallback-shell` CSS + `__NEXUS_TW_FAILED` flag deleted — never referenced since v1.2. Tailwind CDN failure now degrades to unstyled-but-legible HTML without a flag/class bookkeeping layer.
+- Vestigial `btn-primary` class dropped from the Shortcuts "Got it" button — defined in `index.html` only; the button already carries the equivalent Tailwind utility classes.
+- `escapeAttr` alias collapsed into its single caller (`escapeHtml` was the actual body).
+- Onboarding KafCa subscription now unsubscribes on auto-dismiss — previously the 20-second timeout path left a `preset.applied` handler attached forever.
+- Three.js inline `onerror` flag retired — use-site already relies on `typeof THREE === 'undefined'` for graceful fallback; the flag was redundant. Honest-labeled CSP comment updated.
+- `twitter:card` downgraded from `summary_large_image` to `summary` on both pages until an og:image is shipped (that spec requires a 2:1 image, and a declared-but-missing image looks worse than none).
+
+Remaining audit note (deferred): duplicate `:root` design tokens across the two HTML files. Extracting into a shared stylesheet would add an HTTP round-trip and a SPOF for 7 CSS variables; not worth it until a third surface appears.
 
 ### v1.6.1 — 2026-07-31
 **Patch — closes both v1.6 deferred debts (P2 mobile stack + P3 concierge precedence).** Zero new features; ~70 LOC net.
