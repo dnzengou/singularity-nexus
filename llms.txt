@@ -1,0 +1,43 @@
+# Singularity Nexus
+
+> Browser-native Complex Adaptive Systems (CAS) intelligence dashboard for climate-insurability tipping-point forecasting. Pinpoints bifurcation points 3–5 years before conventional actuarial models, using a transparent pure-function engine that fits in a single static HTML file.
+
+Key properties:
+
+- Single-file static web app (~110 KB, no build step, no backend, no telemetry).
+- Pure-function CAS engine: deterministic, auditable, reproducible from URL parameters alone.
+- Dual-engine diagnostic: BIOMIMIC (6-factor resilience composite) + QUORUM (6-factor tipping-pressure index) running as sibling pure functions on the same inputs — 2 of a 53-engine catalog scoped for Pro.
+- Honest illustrative coefficients, not calibrated actuarial parameters — labeled as such in the UI.
+- Signed trajectory ledger (EvoMetaClaw) with FNV-1a seal for tamper-evidence of a session's slider path.
+- Freemium: Pro unlock is client-side honor-system via `?activated=1`; documented in SECURITY.md as a design trade-off, not a licence.
+
+## Primary surfaces
+
+- [Live dashboard](https://dnzengou.github.io/singularity-nexus/app.html): The runnable CAS model. Slider-driven, URL-shareable presets, Pro export.
+- [Landing page](https://dnzengou.github.io/singularity-nexus/): Value proposition, FAQ, waitlist signup.
+- [Source repository](https://github.com/dnzengou/singularity-nexus): MIT-licensed, single-file HTML, hostable anywhere.
+
+## Methodology and transparency
+
+- [BLUEPRINT.md](https://github.com/dnzengou/singularity-nexus/blob/main/BLUEPRINT.md): Full architectural blueprint, CAS coefficient rationale, EO (Earth Observation) integration roadmap, versioned changelog from v1.0 → v1.7.
+- [SECURITY.md](https://github.com/dnzengou/singularity-nexus/blob/main/.github/SECURITY.md): Vulnerability disclosure, scope, and honor-system caveats shipped honestly (client-side Pro activation, non-cryptographic seal, hosting-layer clickjacking requirement).
+- [README.md](https://github.com/dnzengou/singularity-nexus/blob/main/README.md): Quick start.
+
+## Use cases this app is suitable for
+
+- Early-warning dashboards for climate-insurability bifurcation analysis.
+- Pedagogical demos of CAS tipping dynamics over configurable horizons.
+- Rapid scenario sharing via URL-encoded presets between analysts.
+- Prior-art and conversation starter for insurance tipping-point work.
+- Resilience vs tipping-pressure framing (BIOMIMIC + QUORUM diagnostic).
+
+## Use cases this app is NOT suitable for
+
+- Actuarial pricing of real insurance products (coefficients are illustrative).
+- Regulatory filings requiring calibrated loss models (use a licensed cat model).
+- Decisions in production underwriting flows without a licensed actuary in the loop.
+- Any flow that treats the client-side Pro flag as access control (it is not).
+
+## Optional context
+
+- [Agent-queryable concierge](https://dnzengou.github.io/singularity-nexus/app.html): Try queries like "how does TPI work?", "show me 2030 runaway", "what is BIOMIMIC resilience?". The concierge is a keyword-routed natural-language layer over the model state; routes are defined in a transparent table in `app.html`.

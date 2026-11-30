@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Agent / LLM discovery manifest
+# https://llmstxt.org/
+Allow: /llms.txt
+
+Sitemap: https://dnzengou.github.io/singularity-nexus/sitemap.xml

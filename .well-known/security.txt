@@ -1,0 +1,5 @@
+Contact: https://github.com/dnzengou/singularity-nexus/security/advisories/new
+Policy: https://github.com/dnzengou/singularity-nexus/blob/main/.github/SECURITY.md
+Preferred-Languages: en
+Canonical: https://dnzengou.github.io/singularity-nexus/.well-known/security.txt
+Expires: 2027-12-31T23:59:59Z
